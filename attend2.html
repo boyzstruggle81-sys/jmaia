@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Attendance Sheet</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #2563eb;
+            --border: #cbd5e1;
+            --bg: #f8fafc;
+            --present-bg: #dcfce7;
+            --present-text: #166534;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 1400px; /* Wide container for the matrix */
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        button {
+            padding: 10px 20px;
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        button:hover { background-color: #1d4ed8; }
+
+        /* SCROLLABLE TABLE CONTAINER */
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 1000px; /* Force scroll on small screens */
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            border: 1px solid var(--border);
+            padding: 8px;
+            text-align: center;
+        }
+
+        /* Sticky First Column (Roll No) */
+        th:first-child, td:first-child {
+            position: sticky;
+            left: 0;
+            background-color: #f1f5f9;
+            z-index: 10;
+            font-weight: bold;
+            border-right: 2px solid #94a3b8;
+        }
+        
+        /* Sticky Header */
+        thead th {
+            position: sticky;
+            top: 0;
+            background-color: var(--primary);
+            color: white;
+            z-index: 20;
+        }
+        /* Fix z-index for top-left corner overlap */
+        thead th:first-child {
+            z-index: 30;
+        }
+
+        .present {
+            background-color: var(--present-bg);
+            color: var(--present-text);
+            font-weight: bold;
+        }
+        .absent {
+            color: #ccc;
+        }
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.2rem;
+            color: #64748b;
+        }
+        .stat-badge {
+            background: #e2e8f0;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Master Attendance Sheet</h1>
+        <button id="refreshBtn">Refresh Data</button>
+    </header>
+
+    <div id="loading" class="loading">Loading Database...</div>
+
+    <div class="table-wrapper" id="tableWrapper" style="display:none;">
+        <table id="masterTable">
+            <thead>
+                <tr id="headerRow">
+                    <th>Roll No</th>
+                    <th>Total</th>
+                    </tr>
+            </thead>
+            <tbody id="tableBody">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBNCz0gKGTM3LbdLZ6409MfT5w2rvk4Khw",
+        authDomain: "jamia-course-112.firebaseapp.com",
+        databaseURL: "https://jamia-course-112-default-rtdb.firebaseio.com",
+        projectId: "jamia-course-112",
+        storageBucket: "jamia-course-112.firebasestorage.app",
+        messagingSenderId: "789681289174",
+        appId: "1:789681289174:web:edb8dbc163701af0a1d677",
+        measurementId: "G-QTFZ4PLSP9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const classList = [
+        "Class 01", "Class 02", "Class 03", "Class 04", "Class 05", "Class 06",
+        "Class 07", "Class 08", "Class 09", "Class 10", "Class 11", "Class 12",
+        "Class 13", "Class 14", "Class 15", "Class 16", "Class 17", "Class 18"
+    ];
+
+    const headerRow = document.getElementById('headerRow');
+    const tableBody = document.getElementById('tableBody');
+    const loadingDiv = document.getElementById('loading');
+    const tableWrapper = document.getElementById('tableWrapper');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    // 1. Generate Table Headers dynamically
+    classList.forEach(cls => {
+        const th = document.createElement('th');
+        // Shorten "Class 01" to "01" for space
+        th.textContent = cls.replace('Class ', ''); 
+        headerRow.appendChild(th);
+    });
+
+    async function loadData() {
+        loadingDiv.style.display = 'block';
+        tableWrapper.style.display = 'none';
+        tableBody.innerHTML = '';
+
+        try {
+            // Fetch both Roll Numbers and Attendance Data
+            // In a real large app, you might want to paginate, but this fits this use case
+            const rollsSnapshot = await get(ref(db, 'validRollNumbers'));
+            const attendSnapshot = await get(ref(db, 'attendance'));
+
+            const validRolls = rollsSnapshot.exists() ? Object.keys(rollsSnapshot.val()) : [];
+            const attendanceData = attendSnapshot.exists() ? attendSnapshot.val() : {};
+
+            // Sort Roll Numbers
+            validRolls.sort();
+
+            if (validRolls.length === 0) {
+                loadingDiv.textContent = "No students found in database.";
+                return;
+            }
+
+            validRolls.forEach(roll => {
+                const tr = document.createElement('tr');
+                
+                // --- ROLL NO COLUMN ---
+                const tdRoll = document.createElement('td');
+                tdRoll.textContent = roll;
+                tr.appendChild(tdRoll);
+
+                // Calculate Total Present
+                let presentCount = 0;
+                const studentRecord = attendanceData[roll] || {};
+
+                // We need to build the row cells temporarily to fill them after counting
+                let rowHtml = "";
+
+                classList.forEach(cls => {
+                    const hasAttended = studentRecord[cls]; 
+                    if (hasAttended) {
+                        presentCount++;
+                        rowHtml += `<td class="present" title="${hasAttended.timestamp}">✔</td>`;
+                    } else {
+                        rowHtml += `<td class="absent">-</td>`;
+                    }
+                });
+
+                // --- TOTAL COLUMN ---
+                const tdTotal = document.createElement('td');
+                tdTotal.innerHTML = `<span class="stat-badge">${presentCount}</span>`;
+                tr.appendChild(tdTotal);
+
+                // --- CLASS COLUMNS ---
+                // We use insertAdjacentHTML for the rest of the cells
+                tr.insertAdjacentHTML('beforeend', rowHtml);
+
+                tableBody.appendChild(tr);
+            });
+
+            loadingDiv.style.display = 'none';
+            tableWrapper.style.display = 'block';
+
+        } catch (error) {
+            console.error(error);
+            loadingDiv.textContent = "Error: " + error.message;
+        }
+    }
+
+    refreshBtn.addEventListener('click', loadData);
+
+    // Initial Load
+    loadData();
+
+</script>
+
+</body>
+</html>

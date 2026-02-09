@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Add Roll Number</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: var(--card);
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        h2 {
+            margin-top: 0;
+            color: #1f2937;
+        }
+        .form-group {
+            margin-bottom: 1rem;
+            text-align: left;
+        }
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #1d4ed8;
+        }
+        button:disabled {
+            background-color: #93c5fd;
+            cursor: not-allowed;
+        }
+        .message {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            display: none;
+        }
+        .error {
+            background-color: #fee2e2;
+            color: var(--danger);
+        }
+        .success {
+            background-color: #dcfce7;
+            color: var(--success);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Admin: Add Roll No</h2>
+    <div class="form-group">
+        <label for="rollInput">Student Roll Number</label>
+        <input type="text" id="rollInput" placeholder="e.g., JNI-001" autocomplete="off">
+    </div>
+    <button id="saveBtn">Save to Database</button>
+    <div id="msgBox" class="message"></div>
+</div>
+
+<script type="module">
+    // --- FIREBASE CONFIGURATION ---
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+    import { getDatabase, ref, set, get, child } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBNCz0gKGTM3LbdLZ6409MfT5w2rvk4Khw",
+        authDomain: "jamia-course-112.firebaseapp.com",
+        databaseURL: "https://jamia-course-112-default-rtdb.firebaseio.com",
+        projectId: "jamia-course-112",
+        storageBucket: "jamia-course-112.firebasestorage.app",
+        messagingSenderId: "789681289174",
+        appId: "1:789681289174:web:edb8dbc163701af0a1d677",
+        measurementId: "G-QTFZ4PLSP9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // --- APP LOGIC ---
+    const rollInput = document.getElementById('rollInput');
+    const saveBtn = document.getElementById('saveBtn');
+    const msgBox = document.getElementById('msgBox');
+
+    function showMessage(msg, type) {
+        msgBox.textContent = msg;
+        msgBox.className = `message ${type}`;
+        msgBox.style.display = 'block';
+        
+        // Hide after 3 seconds if success
+        if (type === 'success') {
+            setTimeout(() => {
+                msgBox.style.display = 'none';
+            }, 3000);
+        }
+    }
+
+    saveBtn.addEventListener('click', async () => {
+        const rollNumber = rollInput.value.trim();
+
+        // 1. Validation: Empty
+        if (!rollNumber) {
+            showMessage("Please enter a Roll Number.", "error");
+            return;
+        }
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Checking...";
+
+        try {
+            const dbRef = ref(db);
+            const rollRefPath = `validRollNumbers/${rollNumber}`;
+            
+            // 2. Check if exists
+            const snapshot = await get(child(dbRef, rollRefPath));
+
+            if (snapshot.exists()) {
+                showMessage(`Roll Number '${rollNumber}' already exists!`, "error");
+            } else {
+                // 3. Save if unique
+                await set(ref(db, rollRefPath), true);
+                showMessage(`Roll Number '${rollNumber}' saved successfully.`, "success");
+                rollInput.value = ""; // Clear input
+            }
+        } catch (error) {
+            console.error(error);
+            showMessage("Database Error: " + error.message, "error");
+        } finally {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Save to Database";
+        }
+    });
+</script>
+
+</body>
+</html>

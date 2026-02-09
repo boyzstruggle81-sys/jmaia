@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jamia Noor Ul Irfan - Attendance</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* VIP Palette */
+            --primary-dark: #064e3b; /* Deep Emerald */
+            --primary-light: #10b981; /* Bright Emerald */
+            --gold: #d4af37;          /* Metallic Gold */
+            --gold-glow: rgba(212, 175, 55, 0.3);
+            --bg-gradient: linear-gradient(135deg, #022c22 0%, #115e59 100%);
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Main Card */
+        .container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 480px;
+            padding: 3rem 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            border-top: 6px solid var(--gold);
+            animation: slideUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        /* Decorative Background Pattern inside card */
+        .container::before {
+            content: "";
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 150px;
+            height: 150px;
+            background: var(--primary-light);
+            opacity: 0.1;
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        /* Headings */
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--primary-dark);
+            margin: 0;
+            text-align: center;
+            letter-spacing: -0.5px;
+        }
+
+        h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gold); /* Gold Subtitle */
+            margin: 0.5rem 0 2.5rem 0;
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.6rem;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            margin-left: 4px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8fafc;
+            transition: all 0.3s ease;
+            appearance: none; /* Removes default dropdown arrow */
+        }
+
+        /* Custom Dropdown Arrow */
+        .select-wrapper {
+            position: relative;
+        }
+        .select-wrapper::after {
+            content: "▼";
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--gold);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px var(--gold-glow);
+            transform: translateY(-2px);
+        }
+
+        input::placeholder {
+            color: #9ca3af;
+        }
+
+        /* Button */
+        button {
+            width: 100%;
+            padding: 1.1rem;
+            background: linear-gradient(135deg, var(--primary-dark) 0%, #047857 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+            letter-spacing: 0.5px;
+            box-shadow: 0 10px 15px -3px rgba(6, 78, 59, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 25px -5px rgba(6, 78, 59, 0.4);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: wait;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Button Shine Effect */
+        button::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: 0.5s;
+        }
+        button:hover::after {
+            left: 100%;
+        }
+
+        /* Messages */
+        .message {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            text-align: center;
+            display: none;
+            font-weight: 500;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .error {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+            border-left: 5px solid #ef4444;
+        }
+
+        .success {
+            background-color: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            border-left: 5px solid #22c55e;
+        }
+
+        /* Keyframes */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Jamia Noor Ul Irfan</h1>
+    <h3>Attendance For "Asr-e-Hazir Ke Fitnon Ka Radd" Course</h3>
+
+    <form id="attendForm">
+        <div class="form-group">
+            <label for="rollInput">Roll Number</label>
+            <input type="text" id="rollInput" placeholder="e.g. JNI-001" autocomplete="off" required>
+        </div>
+
+        <div class="form-group">
+            <label for="classSelect">Select Class</label>
+            <div class="select-wrapper">
+                <select id="classSelect" required>
+                    <option value="" disabled selected>Select Class...</option>
+                    <option value="Class 01">Class 01</option>
+                    <option value="Class 02">Class 02</option>
+                    <option value="Class 03">Class 03</option>
+                    <option value="Class 04">Class 04</option>
+                    <option value="Class 05">Class 05</option>
+                    <option value="Class 06">Class 06</option>
+                    <option value="Class 07">Class 07</option>
+                    <option value="Class 08">Class 08</option>
+                    <option value="Class 09">Class 09</option>
+                    <option value="Class 10">Class 10</option>
+                    <option value="Class 11">Class 11</option>
+                    <option value="Class 12">Class 12</option>
+                    <option value="Class 13">Class 13</option>
+                    <option value="Class 14">Class 14</option>
+                    <option value="Class 15">Class 15</option>
+                    <option value="Class 16">Class 16</option>
+                    <option value="Class 17">Class 17</option>
+                    <option value="Class 18">Class 18</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="secretInput">Secret Code</label>
+            <input type="number" id="secretInput" placeholder="4-digit Code" required>
+        </div>
+
+        <button type="submit" id="submitBtn">Mark Attendance</button>
+    </form>
+
+    <div id="msgBox" class="message"></div>
+</div>
+
+<script type="module">
+    // --- EXACT FIREBASE LOGIC AS BEFORE ---
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+    import { getDatabase, ref, set, get, child } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBNCz0gKGTM3LbdLZ6409MfT5w2rvk4Khw",
+        authDomain: "jamia-course-112.firebaseapp.com",
+        databaseURL: "https://jamia-course-112-default-rtdb.firebaseio.com",
+        projectId: "jamia-course-112",
+        storageBucket: "jamia-course-112.firebasestorage.app",
+        messagingSenderId: "789681289174",
+        appId: "1:789681289174:web:edb8dbc163701af0a1d677",
+        measurementId: "G-QTFZ4PLSP9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    const secretCodes = {
+        "Class 01": "2582", "Class 02": "8298", "Class 03": "9262",
+        "Class 04": "2637", "Class 05": "8373", "Class 06": "3684",
+        "Class 07": "9949", "Class 08": "6388", "Class 09": "1893",
+        "Class 10": "3689", "Class 11": "9020", "Class 12": "8209",
+        "Class 13": "7702", "Class 14": "0104", "Class 15": "8389",
+        "Class 16": "9277", "Class 17": "7722", "Class 18": "9229"
+    };
+
+    const form = document.getElementById('attendForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const msgBox = document.getElementById('msgBox');
+
+    function showMessage(msg, type) {
+        msgBox.textContent = msg;
+        msgBox.className = `message ${type}`;
+        msgBox.style.display = 'block';
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        const rollNumber = document.getElementById('rollInput').value.trim();
+        const selectedClass = document.getElementById('classSelect').value;
+        const enteredCode = document.getElementById('secretInput').value.trim();
+
+        if(!rollNumber || !selectedClass || !enteredCode) {
+            showMessage("All fields are required.", "error");
+            return;
+        }
+
+        const correctCode = secretCodes[selectedClass];
+        if (enteredCode !== correctCode) {
+            showMessage("Invalid Secret Code for " + selectedClass, "error");
+            return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Verifying...";
+        msgBox.style.display = 'none';
+
+        try {
+            const dbRef = ref(db);
+            const rollCheckPath = `validRollNumbers/${rollNumber}`;
+            const rollSnapshot = await get(child(dbRef, rollCheckPath));
+
+            if (!rollSnapshot.exists()) {
+                showMessage("Roll Number not found in system. Contact Admin.", "error");
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Mark Attendance";
+                return;
+            }
+
+            const attendancePath = `attendance/${rollNumber}/${selectedClass}`;
+            const attendanceSnapshot = await get(child(dbRef, attendancePath));
+
+            if (attendanceSnapshot.exists()) {
+                showMessage(`You have ALREADY marked attendance for ${selectedClass}.`, "error");
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Mark Attendance";
+                return;
+            }
+
+            const timestamp = new Date().toLocaleString();
+            
+            await set(ref(db, attendancePath), {
+                class: selectedClass,
+                timestamp: timestamp,
+                status: "Present"
+            });
+
+            showMessage(`Success! Attendance marked for ${selectedClass} at ${timestamp}.`, "success");
+            form.reset();
+
+        } catch (error) {
+            console.error(error);
+            showMessage("Network/Database Error: " + error.message, "error");
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Mark Attendance";
+        }
+    });
+</script>
+
+</body>
+</html>
